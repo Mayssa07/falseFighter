@@ -95,7 +95,7 @@ Three phases: **baseline, monitor, respond**.
 | Before | Now | Result |
 | :--- | :--- | :--- |
 | not in baseline | exists | created |
-| in baseline | missing | deleted (not reported by `scan` yet) |
+| in baseline | missing | deleted |
 | in baseline | different hash | modified |
 | in baseline | same hash, different mode/uid/gid | metadata changed |
  
@@ -108,11 +108,10 @@ Three phases: **baseline, monitor, respond**.
 - `baseline`: `New()`, `Set()`, `Get()`, `Save()`, and `Load()` keep records in memory and read/write them as JSON, with an atomic write
 - `differ`: `Diff()` compares a baseline record with the current one (created, deleted, modified, metadata)
 - `hids init <path>...`: scans the given paths and writes `baseline.json`
-- `hids scan <path>...`: scans the given paths and prints every created, modified, or metadata-changed file
+- `hids scan <path>...`: scans the given paths and prints every created, deleted, modified, or metadata-changed file
  
 ### Planned
  
-- Deleted-file detection in `scan` (files in the baseline that are gone from disk)
 - `hids rebaseline`
 - `watcher`: real-time monitoring with fsnotify
 - `alert`: JSON alert log
@@ -143,7 +142,6 @@ falseFighter/
  
 - Linux only (uses `syscall.Stat_t` and inotify).
 - Run as root to see root-only files. As a normal user, unreadable files are skipped and logged.
-- `scan` does not report deleted files yet.
 - `scan` only checks the paths you pass it, and does not remember what `init` covered. Pass the same paths to both.
 - Symlinks, sockets, and devices are skipped. Only regular files are recorded.
 - `hids init` replaces any existing `baseline.json`. Pass every path you want tracked in one command.
